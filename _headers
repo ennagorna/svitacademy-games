@@ -1,0 +1,19 @@
+# ============================================================
+# Svit Academy Games — HTTP-заголовки (Cloudflare Pages)
+# ============================================================
+
+# Стилі й дані бібліотеки — завжди свіжі
+/assets/library.css
+  Cache-Control: public, no-cache
+/assets/games.js
+  Cache-Control: public, no-cache
+
+# Картинки ігор — довгий кеш (не змінюються)
+/games/*/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Базова безпека
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin

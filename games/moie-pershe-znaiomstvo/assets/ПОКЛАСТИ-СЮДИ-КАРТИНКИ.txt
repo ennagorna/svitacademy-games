@@ -1,0 +1,49 @@
+У ЦЮ ПАПКУ ПОТРІБНО ПОКЛАСТИ 30 ЗОБРАЖЕНЬ ГРИ
+(назви мають збігатися точно, інакше картинка не з'явиться)
+
+ЛОКАЦІЇ / ФОТО (.jpg):
+  logo-svit.png
+  school-location.jpg
+  school-entrance.jpg
+  school-corridor.jpg
+  classroom.jpg
+  children-classroom.jpg
+  library.jpg
+  dining-room.jpg
+  gym.jpg
+  workshop.jpg
+
+ГЕРОЙ СВІТИК (.png):
+  svitik.png
+  svitik-pointing.png
+  svitik-binoculars.png
+  svitik-running.png
+  svitik-happy.png
+
+ГЕРОЙ БУКІ (.png):
+  booky.png
+  booky-waving.png
+  booky-holding-book.png
+  booky-reading.png
+  booky-happy.png
+
+ГЕРОЙ ПЕННІ (.png):
+  penny.png
+  penny-thinking.png
+  penny-idea.png
+  penny-happy.png
+
+ГЕРОЙ СНІПІ (.png):
+  snippy.png
+  snippy-puzzle.png
+  snippy-happy.png
+
+ГЕРОЙ ГЛОБІ (.png):
+  globie.png
+  globie-thinking.png
+  globie-binoculars.png
+  globie-happy.png
+
+Поки картинок немає — на їх місці буде м'яка кольорова заставка,
+гра при цьому працює. Як тільки покладеш файли з такими назвами —
+вони з'являться автоматично.

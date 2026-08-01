@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, user-scalable=no"
+  >
+
+  <title>Моє перше знайомство зі школою — SVIT Academy</title>
+
+  <style>
+    :root {
+      --blue: #1d4ed8;
+      --dark-blue: #0f2f78;
+      --orange: #f97316;
+      --green: #22c55e;
+      --purple: #7c3aed;
+      --yellow: #facc15;
+      --red: #ef4444;
+      --white: #ffffff;
+      --light: #f3f8ff;
+      --text: #10235f;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, #dff2ff, #ffffff 60%, #edf9df);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .game {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 50;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1120px, calc(100% - 28px));
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 8px 25px rgba(15, 47, 120, 0.16);
+    }
+
+    .progress-wrap {
+      flex: 1;
+    }
+
+    .progress-label {
+      margin-bottom: 5px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .progress-track {
+      height: 14px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #dbeafe;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green), var(--yellow));
+      transition: width 0.35s ease;
+    }
+
+    .score {
+      min-width: 120px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--dark-blue);
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 92px 24px 28px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.45s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.92),
+          rgba(255, 255, 255, 0.72)
+        );
+    }
+
+    .card {
+      position: relative;
+      z-index: 3;
+      width: min(1050px, 96%);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 32px;
+      border: 4px solid rgba(29, 78, 216, 0.13);
+      border-radius: 34px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 24px 60px rgba(15, 47, 120, 0.19);
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(200px, 330px) 1fr;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .character {
+      width: 100%;
+      max-height: 430px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 12px rgba(15, 47, 120, 0.18));
+    }
+
+    .characters-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 5px;
+      margin: 10px auto;
+    }
+
+    .characters-row img {
+      width: min(18%, 180px);
+      max-height: 260px;
+      object-fit: contain;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(38px, 5vw, 76px);
+      line-height: 1.02;
+      color: var(--dark-blue);
+    }
+
+    h2 {
+      margin: 0 0 15px;
+      font-size: clamp(30px, 4vw, 52px);
+      color: var(--dark-blue);
+    }
+
+    h3 {
+      margin: 10px 0;
+      font-size: clamp(22px, 2.5vw, 34px);
+      color: var(--orange);
+    }
+
+    p,
+    .prompt {
+      font-size: clamp(21px, 2.4vw, 32px);
+      line-height: 1.35;
+    }
+
+    .small {
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .speech {
+      margin: 18px 0;
+      padding: 18px 22px;
+      border-left: 8px solid var(--orange);
+      border-radius: 18px;
+      background: #fff7ed;
+      font-size: clamp(21px, 2.4vw, 31px);
+      font-weight: 750;
+    }
+
+    .example {
+      margin: 16px 0;
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: #eff6ff;
+      color: #143b8f;
+      font-size: clamp(19px, 2vw, 26px);
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .option,
+    .main-btn,
+    .next-btn,
+    .mini-btn {
+      border: 0;
+      border-radius: 18px;
+      padding: 16px 22px;
+      cursor: pointer;
+      color: white;
+      font-weight: 900;
+      box-shadow: 0 8px 0 rgba(15, 47, 120, 0.2);
+      transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        opacity 0.2s ease;
+    }
+
+    .option {
+      min-height: 76px;
+      background: var(--blue);
+      font-size: clamp(19px, 2vw, 26px);
+    }
+
+    .main-btn {
+      padding: 18px 36px;
+      background: var(--orange);
+      font-size: clamp(22px, 2.4vw, 31px);
+    }
+
+    .next-btn {
+      display: none;
+      margin-top: 22px;
+      background: var(--green);
+      font-size: 23px;
+    }
+
+    .mini-btn {
+      background: var(--purple);
+      font-size: 18px;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 11px 0 rgba(15, 47, 120, 0.18);
+    }
+
+    button:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 rgba(15, 47, 120, 0.2);
+    }
+
+    button:disabled {
+      cursor: default;
+      opacity: 0.72;
+      transform: none;
+    }
+
+    .option.correct {
+      background: var(--green);
+    }
+
+    .option.wrong {
+      background: var(--red);
+    }
+
+    .oral-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .oral-done {
+      background: var(--green);
+    }
+
+    .sentence-box {
+      width: 100%;
+      min-height: 115px;
+      margin-top: 16px;
+      padding: 16px;
+      resize: vertical;
+      border: 3px solid #bfdbfe;
+      border-radius: 18px;
+      outline: none;
+      color: var(--text);
+      background: #f8fbff;
+      font: inherit;
+      font-size: 22px;
+    }
+
+    .sentence-box:focus {
+      border-color: var(--blue);
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .word {
+      padding: 10px 15px;
+      border: 2px dashed var(--blue);
+      border-radius: 999px;
+      background: #eff6ff;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .sequence {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .sequence-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 14px;
+      cursor: grab;
+      border: 3px solid #dbeafe;
+      border-radius: 18px;
+      background: white;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .sequence-number {
+      display: grid;
+      place-items: center;
+      width: 39px;
+      height: 39px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      color: white;
+      background: var(--purple);
+    }
+
+    .message {
+      position: fixed;
+      z-index: 200;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(150px);
+      min-width: min(520px, 88%);
+      padding: 18px 24px;
+      border-radius: 22px;
+      color: white;
+      background: var(--green);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      opacity: 0;
+      transition: 0.35s ease;
+    }
+
+    .message.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .message.error {
+      background: var(--red);
+    }
+
+    .instructions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .instruction {
+      padding: 18px;
+      border-radius: 20px;
+      background: #eff6ff;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .instruction strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 35px;
+    }
+
+    .final-stars {
+      margin: 18px 0;
+      color: var(--yellow);
+      font-size: clamp(42px, 7vw, 90px);
+      letter-spacing: 6px;
+      text-shadow: 0 4px 0 var(--orange);
+    }
+
+    .confetti {
+      position: fixed;
+      z-index: 500;
+      top: -30px;
+      width: 14px;
+      height: 22px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+      }
+    }
+
+    .logo {
+      width: min(330px, 60vw);
+      margin-bottom: 15px;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 800px) {
+      .hero-layout {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .character {
+        max-height: 220px;
+      }
+
+      .card {
+        padding: 23px;
+      }
+
+      .instructions {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        top: 7px;
+      }
+
+      .screen {
+        padding: 85px 12px 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="game">
+
+  <header class="topbar" id="topbar">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        Завдання <span id="progressText">1 із 13</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="score">
+      ⭐ <span id="score">0</span>
+    </div>
+  </header>
+
+  <!-- 1. ТИТУЛ -->
+  <section
+    class="screen active"
+    id="screen-0"
+    style="background-image:url('assets/school-location.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card center">
+      <img
+        class="logo"
+        src="assets/logo-svit.png"
+        alt="SVIT Academy"
+      >
+
+      <h1>
+        Моє перше знайомство<br>
+        <span style="color:#f97316">зі школою</span>
+      </h1>
+
+      <p>
+        Інтерактивна гра для розвитку зв’язного мовлення
+      </p>
+
+      <div class="characters-row">
+        <img src="assets/svitik.png" alt="SVITIK">
+        <img src="assets/booky.png" alt="BOOKY">
+        <img src="assets/penny.png" alt="PENNY">
+        <img src="assets/snippy.png" alt="SNIPPY">
+        <img src="assets/globie.png" alt="GLOBIE">
+      </div>
+
+      <button class="main-btn" onclick="goToScreen(1)">
+        Розпочати гру
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. ІНСТРУКЦІЯ -->
+  <section class="screen" id="screen-1">
+    <div class="card center">
+      <h2>Як грати?</h2>
+
+      <div class="instructions">
+        <div class="instruction">
+          <strong>👀</strong>
+          Розглядай фотографії та слухай запитання.
+        </div>
+
+        <div class="instruction">
+          <strong>💬</strong>
+          Відповідай повними й зрозумілими реченнями.
+        </div>
+
+        <div class="instruction">
+          <strong>⭐</strong>
+          Отримуй зірочки та створи власну розповідь.
+        </div>
+      </div>
+
+      <div class="speech">
+        SVITIK запрошує тебе на екскурсію школою.
+        Допоможи йому розповісти про перший день!
+      </div>
+
+      <button class="main-btn" onclick="startGame()">
+        Вирушаємо!
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. МИ ПРИЙШЛИ ДО ШКОЛИ -->
+  <section
+    class="screen task-screen"
+    id="screen-2"
+    style="background-image:url('assets/school-location.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/svitik-pointing.png"
+        alt="SVITIK показує"
+      >
+
+      <div>
+        <h2>Ми прийшли до школи</h2>
+
+        <div class="speech">
+          SVITIK запитує: «Куди ми прийшли?»
+        </div>
+
+        <p>Обери правильне повне речення.</p>
+
+        <div class="options">
+          <button
+            class="option"
+            onclick="answerChoice(this, false)"
+          >
+            Ми прийшли до магазину.
+          </button>
+
+          <button
+            class="option"
+            onclick="answerChoice(this, true)"
+          >
+            Ми прийшли до школи.
+          </button>
+
+          <button
+            class="option"
+            onclick="answerChoice(this, false)"
+          >
+            Ми прийшли до парку.
+          </button>
+        </div>
+
+        <button class="next-btn" onclick="nextTask()">
+          Далі →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. БІЛЯ ВХОДУ -->
+  <section
+    class="screen task-screen"
+    id="screen-3"
+    style="background-image:url('assets/school-entrance.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/penny-thinking.png"
+        alt="PENNY думає"
+      >
+
+      <div>
+        <h2>Біля входу</h2>
+
+        <div class="speech">
+          Кого можна зустріти біля входу до школи?
+        </div>
+
+        <p>
+          Назви щонайменше двох людей і склади речення.
+        </p>
+
+        <div class="word-bank">
+          <span class="word">учитель</span>
+          <span class="word">учні</span>
+          <span class="word">директор</span>
+          <span class="word">охоронець</span>
+          <span class="word">батьки</span>
+        </div>
+
+        <div class="example">
+          Наприклад: «Біля входу до школи ми зустріли
+          вчительку та інших учнів».
+        </div>
+
+        <div class="oral-tools">
+          <button
+            class="main-btn oral-done"
+            onclick="completeOralTask(this)"
+          >
+            Я відповів / відповіла
+          </button>
+        </div>
+
+        <button class="next-btn" onclick="nextTask()">
+          Далі →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ВІТАЄМОСЯ З УЧИТЕЛЕМ -->
+  <section
+    class="screen task-screen"
+    id="screen-4"
+    style="background-image:url('assets/classroom.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/booky-waving.png"
+        alt="BOOKY вітається"
+      >
+
+      <div>
+        <h2>Знайомство з учителем</h2>
+
+        <div class="speech">
+          Як чемно привітатися з учителем?
+        </div>
+
+        <div class="options">
+          <button
+            class="option"
+            onclick="answerChoice(this, false)"
+          >
+            Привіт! Дай мені книжку!
+          </button>
+
+          <button
+            class="option"
+            onclick="answerChoice(this, true)"
+          >
+            Добрий день! Мене звати Марко. Радий познайомитися!
+          </button>
+
+          <button
+            class="option"
+            onclick="answerChoice(this, false)"
+          >
+            Я нічого не скажу.
+          </button>
+        </div>
+
+        <button class="next-btn" onclick="nextTask()">
+          Далі →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. КУДИ ПІДЕМО -->
+  <section
+    class="screen task-screen"
+    id="screen-5"
+    style="background-image:url('assets/school-corridor.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/snippy-puzzle.png"
+        alt="SNIPPY із пазлом"
+      >
+
+      <div>
+        <h2>Починаємо екскурсію</h2>
+
+        <div class="speech">
+          Куди діти зазвичай ідуть, щоб розпочати урок?
+        </div>
+
+        <div class="options">
+          <button
+            class="option"
+            onclick="answerChoice(this, true)"
+          >
+            До класу
+          </button>
+
+          <button
+            class="option"
+            onclick="answerChoice(this, false)"
+          >
+            На автобусну зупинку
+          </button>
+
+          <button
+            class="option"
+            onclick="answerChoice(this, false)"
+          >
+            До магазину
+          </button>
+        </div>
+
+        <button class="next-btn" onclick="nextTask()">
+          Далі →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ЩО Є У КЛАСІ -->
+  <section
+    class="screen task-screen"
+    id="screen-6"
+    style="background-image:url('assets/classroom.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/svitik-binoculars.png"
+        alt="SVITIK досліджує"
+      >
+
+      <div>
+        <h2>Досліджуємо клас</h2>
+
+        <div class="speech">
+          Розглянь клас. Що ти бачиш?
+        </div>
+
+        <p>
+          Склади речення зі словами:
+        </p>
+
+        <div class="word-bank">
+          <span class="word">парти</span>
+          <span class="word">стільці</span>
+          <span class="word">дошка</span>
+          <span class="word">книжки</span>
+          <span class="word">учительський стіл</span>
+        </div>
+
+        <textarea
+          class="sentence-box"
+          placeholder="У класі я бачу..."
+        ></textarea>
+
+        <button
+          class="main-btn oral-done"
+          onclick="completeTextTask(this, 15)"
+        >
+          Перевірити речення
+        </button>
+
+        <button class="next-btn" onclick="nextTask()">
+          Далі →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. ЗНАЙОМСТВО ДІТЕЙ -->
+  <section
+    class="screen task-screen"
+    id="screen-7"
+    style="background-image:url('assets/children-classroom.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/booky-holding-book.png"
+        alt="BOOKY"
+      >
+
+      <div>
+        <h2>Знайомимося з дітьми</h2>
+
+        <div class="speech">
+          Уяви, що ти знайомишся з новим однокласником.
+          Що ти скажеш?
+        </div>
+
+        <div class="example">
+          Почни так: «Привіт! Мене звати…»
+        </div>
+
+        <textarea
+          class="sentence-box"
+          placeholder="Привіт! Мене звати..."
+        ></textarea>
+
+        <button
+          class="main-btn oral-done"
+          onclick="completeTextTask(this, 18)"
+        >
+          Я представився / представилася
+        </button>
+
+        <button class="next-btn" onclick="nextTask()">
+          Далі →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. БІБЛІОТЕКА -->
+  <section
+    class="screen task-screen"
+    id="screen-8"
+    style="background-image:url('assets/library.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/booky-reading.png"
+        alt="BOOKY читає"
+      >
+
+      <div>
+        <h2>У шкільній бібліотеці</h2>
+
+        <div class="speech">
+          Що можна робити в бібліотеці?
+        </div>
+
+        <p>
+          Обери всі правильні дії.
+        </p>
+
+        <div class="options multi-options">
+          <button
+            class="option"
+            data-correct="true"
+            onclick="toggleMulti(this)"
+          >
+            Читати книжки
+          </button>
+
+          <button
+            class="option"
+            data-correct="true"
+            onclick="toggleMulti(this)"
+          >
+            Обирати книжки
+          </button>
+
+          <button
+            class="option"
+            data-correct="false"
+            onclick="toggleMulti(this)"
+          >
+            Голосно кричати
+          </button>
+
+          <button
+            class="option"
+            data-correct="true"
+            onclick="toggleMulti(this)"
+          >
+            Розглядати енциклопедії
+          </button>
+        </div>
+
+        <button
+          class="main-btn"
+          onclick="checkMulti(this)"
+          style="margin-top:18px"
+        >
+          Перевірити
+        </button>
+
+        <button class="next-btn" onclick="nextTask()">
+          Далі →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. ЇДАЛЬНЯ -->
+  <section
+    class="screen task-screen"
+    id="screen-9"
+    style="background-image:url('assets/dining-room.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/globie-thinking.png"
+        alt="GLOBIE думає"
+      >
+
+      <div>
+        <h2>У шкільній їдальні</h2>
+
+        <div class="speech">
+          Що потрібно зробити перед їжею?
+        </div>
+
+        <div class="options">
+          <button
+            class="option"
+            onclick="answerChoice(this, false)"
+          >
+            Розкидати речі.
+          </button>
+
+          <button
+            class="option"
+            onclick="answerChoice(this, true)"
+          >
+            Перед їжею потрібно вимити руки.
+          </button>
+
+          <button
+            class="option"
+            onclick="answerChoice(this, false)"
+          >
+            Голосно бігати між столами.
+          </button>
+        </div>
+
+        <button class="next-btn" onclick="nextTask()">
+          Далі →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. СПОРТИВНА ЗАЛА -->
+  <section
+    class="screen task-screen"
+    id="screen-10"
+    style="background-image:url('assets/gym.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/svitik-running.png"
+        alt="SVITIK біжить"
+      >
+
+      <div>
+        <h2>У спортивній залі</h2>
+
+        <div class="speech">
+          Розкажи, що діти можуть робити на уроці фізкультури.
+        </div>
+
+        <div class="word-bank">
+          <span class="word">бігати</span>
+          <span class="word">стрибати</span>
+          <span class="word">грати з м’ячем</span>
+          <span class="word">виконувати вправи</span>
+        </div>
+
+        <textarea
+          class="sentence-box"
+          placeholder="На уроці фізкультури діти..."
+        ></textarea>
+
+        <button
+          class="main-btn oral-done"
+          onclick="completeTextTask(this, 18)"
+        >
+          Речення готове
+        </button>
+
+        <button class="next-btn" onclick="nextTask()">
+          Далі →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. МАЙСТЕРНЯ -->
+  <section
+    class="screen task-screen"
+    id="screen-11"
+    style="background-image:url('assets/workshop.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/penny-idea.png"
+        alt="PENNY має ідею"
+      >
+
+      <div>
+        <h2>У майстерні творчості</h2>
+
+        <div class="speech">
+          Що ти хотів би або хотіла б створити власноруч?
+        </div>
+
+        <p>
+          Склади два пов’язані речення:
+        </p>
+
+        <div class="example">
+          «Я хочу створити яскраву листівку.
+          Я подарую її своїй учительці».
+        </div>
+
+        <textarea
+          class="sentence-box"
+          placeholder="Я хочу створити..."
+        ></textarea>
+
+        <button
+          class="main-btn oral-done"
+          onclick="completeTextTask(this, 30)"
+        >
+          Історія готова
+        </button>
+
+        <button class="next-btn" onclick="nextTask()">
+          Далі →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. УЛЮБЛЕНЕ МІСЦЕ -->
+  <section
+    class="screen task-screen"
+    id="screen-12"
+    style="background-image:url('assets/school-location.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/globie-binoculars.png"
+        alt="GLOBIE"
+      >
+
+      <div>
+        <h2>Моє улюблене місце</h2>
+
+        <div class="speech">
+          Яке місце у школі тобі сподобалося найбільше? Чому?
+        </div>
+
+        <textarea
+          class="sentence-box"
+          placeholder="Найбільше мені сподобалася / сподобався..."
+        ></textarea>
+
+        <button
+          class="main-btn oral-done"
+          onclick="completeTextTask(this, 25)"
+        >
+          Я пояснив / пояснила
+        </button>
+
+        <button class="next-btn" onclick="nextTask()">
+          Далі →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. ПОСЛІДОВНІСТЬ -->
+  <section class="screen task-screen" id="screen-13">
+    <div class="card">
+      <h2>Віднови послідовність екскурсії</h2>
+
+      <div class="speech">
+        Натискай на події у правильному порядку.
+      </div>
+
+      <div class="sequence" id="sequence">
+        <button
+          class="sequence-item"
+          data-order="3"
+          onclick="selectSequence(this)"
+        >
+          <span class="sequence-number">?</span>
+          Ми побували у класі.
+        </button>
+
+        <button
+          class="sequence-item"
+          data-order="1"
+          onclick="selectSequence(this)"
+        >
+          <span class="sequence-number">?</span>
+          Ми прийшли до школи.
+        </button>
+
+        <button
+          class="sequence-item"
+          data-order="5"
+          onclick="selectSequence(this)"
+        >
+          <span class="sequence-number">?</span>
+          Ми попрощалися.
+        </button>
+
+        <button
+          class="sequence-item"
+          data-order="2"
+          onclick="selectSequence(this)"
+        >
+          <span class="sequence-number">?</span>
+          Ми познайомилися з учителем і дітьми.
+        </button>
+
+        <button
+          class="sequence-item"
+          data-order="4"
+          onclick="selectSequence(this)"
+        >
+          <span class="sequence-number">?</span>
+          Ми відвідали бібліотеку та інші приміщення.
+        </button>
+      </div>
+
+      <button
+        class="main-btn"
+        onclick="resetSequence()"
+        style="margin-top:18px;background:#7c3aed"
+      >
+        Почати послідовність заново
+      </button>
+
+      <button class="next-btn" onclick="nextTask()">
+        Далі →
+      </button>
+    </div>
+  </section>
+
+  <!-- 15. ВЕЛИКА РОЗПОВІДЬ -->
+  <section
+    class="screen task-screen"
+    id="screen-14"
+    style="background-image:url('assets/school-location.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card hero-layout">
+      <img
+        class="character"
+        src="assets/snippy-happy.png"
+        alt="SNIPPY радіє"
+      >
+
+      <div>
+        <h2>Моя розповідь про школу</h2>
+
+        <div class="speech">
+          Склади розповідь із 5–7 речень.
+        </div>
+
+        <div class="word-bank">
+          <span class="word">спочатку</span>
+          <span class="word">потім</span>
+          <span class="word">далі</span>
+          <span class="word">після цього</span>
+          <span class="word">наприкінці</span>
+        </div>
+
+        <textarea
+          class="sentence-box"
+          style="min-height:180px"
+          placeholder="Спочатку ми прийшли до школи..."
+        ></textarea>
+
+        <button
+          class="main-btn oral-done"
+          onclick="completeTextTask(this, 90)"
+        >
+          Завершити екскурсію
+        </button>
+
+        <button class="next-btn" onclick="showFinal()">
+          Побачити результат →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ФІНАЛ -->
+  <section
+    class="screen"
+    id="screen-15"
+    style="background-image:url('assets/school-location.jpg')"
+  >
+    <div class="overlay"></div>
+
+    <div class="card center">
+      <h1>Екскурсію завершено!</h1>
+
+      <div class="characters-row">
+        <img src="assets/svitik-happy.png" alt="SVITIK">
+        <img src="assets/booky-happy.png" alt="BOOKY">
+        <img src="assets/penny-happy.png" alt="PENNY">
+        <img src="assets/snippy-happy.png" alt="SNIPPY">
+        <img src="assets/globie-happy.png" alt="GLOBIE">
+      </div>
+
+      <h2 id="finalTitle">Чудова робота!</h2>
+
+      <p id="finalResult"></p>
+
+      <div class="final-stars" id="finalStars">
+        ⭐⭐⭐⭐⭐
+      </div>
+
+      <div class="speech">
+        Ти вмієш уважно слухати, відповідати повними реченнями
+        та складати послідовну розповідь.
+      </div>
+
+      <button class="main-btn" onclick="restartGame()">
+        Грати ще раз
+      </button>
+    </div>
+  </section>
+
+  <div class="message" id="message"></div>
+</div>
+
+<script>
+  "use strict";
+
+  const TOTAL_TASKS = 13;
+
+  let currentScreen = 0;
+  let currentTask = 0;
+  let score = 0;
+  let taskCompleted = false;
+  let sequenceStep = 1;
+
+  const topbar = document.getElementById("topbar");
+  const progressText = document.getElementById("progressText");
+  const progressBar = document.getElementById("progressBar");
+  const scoreElement = document.getElementById("score");
+  const messageElement = document.getElementById("message");
+
+  const successMessages = [
+    "Чудово! ⭐",
+    "Молодець!",
+    "Так тримати!",
+    "Прекрасна відповідь!",
+    "Ти справжній дослідник!"
+  ];
+
+  function goToScreen(index) {
+    document
+      .querySelectorAll(".screen")
+      .forEach(screen => screen.classList.remove("active"));
+
+    const target = document.getElementById(`screen-${index}`);
+
+    if (!target) {
+      console.error(`Екран screen-${index} не знайдено.`);
+      return;
+    }
+
+    target.classList.add("active");
+    currentScreen = index;
+
+    if (index >= 2 && index <= 14) {
+      topbar.style.display = "flex";
+    } else {
+      topbar.style.display = "none";
+    }
+  }
+
+  function startGame() {
+    score = 0;
+    currentTask = 1;
+    taskCompleted = false;
+    sequenceStep = 1;
+
+    updateScore();
+    updateProgress();
+    goToScreen(2);
+    playStartSound();
+  }
+
+  function updateScore() {
+    scoreElement.textContent = score;
+  }
+
+  function updateProgress() {
+    progressText.textContent =
+      `${currentTask} із ${TOTAL_TASKS}`;
+
+    const percent =
+      Math.min(100, (currentTask / TOTAL_TASKS) * 100);
+
+    progressBar.style.width = `${percent}%`;
+  }
+
+  function completeTask(points = 1) {
+    if (taskCompleted) return;
+
+    taskCompleted = true;
+    score += points;
+    updateScore();
+
+    const activeScreen =
+      document.querySelector(".screen.active");
+
+    const nextButton =
+      activeScreen.querySelector(".next-btn");
+
+    if (nextButton) {
+      nextButton.style.display = "inline-block";
+    }
+
+    showMessage(
+      successMessages[
+        Math.floor(Math.random() * successMessages.length)
+      ],
+      false
+    );
+
+    playSuccessSound();
+  }
+
+  function answerChoice(button, isCorrect) {
+    if (taskCompleted) return;
+
+    if (isCorrect) {
+      button.classList.add("correct");
+
+      button
+        .closest(".options")
+        .querySelectorAll(".option")
+        .forEach(item => {
+          item.disabled = true;
+        });
+
+      completeTask(1);
+    } else {
+      button.classList.add("wrong");
+      button.disabled = true;
+
+      showMessage(
+        "Подумай ще! Спробуй іншу відповідь.",
+        true
+      );
+
+      playErrorSound();
+    }
+  }
+
+  function completeOralTask(button) {
+    if (taskCompleted) return;
+
+    button.disabled = true;
+    button.textContent = "Відповідь зараховано ✓";
+    completeTask(1);
+  }
+
+  function completeTextTask(button, minimumLength) {
+    if (taskCompleted) return;
+
+    const card = button.closest(".card");
+    const textarea = card.querySelector("textarea");
+
+    const text = textarea.value.trim();
+
+    if (text.length < minimumLength) {
+      showMessage(
+        "Додай ще кілька слів або повне речення.",
+        true
+      );
+
+      playErrorSound();
+      textarea.focus();
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Відповідь зараховано ✓";
+    textarea.disabled = true;
+
+    completeTask(1);
+  }
+
+  function toggleMulti(button) {
+    if (taskCompleted) return;
+
+    button.classList.toggle("selected");
+
+    if (button.classList.contains("selected")) {
+      button.style.outline = "5px solid #facc15";
+    } else {
+      button.style.outline = "";
+    }
+  }
+
+  function checkMulti(checkButton) {
+    if (taskCompleted) return;
+
+    const card = checkButton.closest(".card");
+    const buttons = card.querySelectorAll(".multi-options .option");
+
+    let allCorrect = true;
+
+    buttons.forEach(button => {
+      const shouldBeSelected =
+        button.dataset.correct === "true";
+
+      const isSelected =
+        button.classList.contains("selected");
+
+      if (shouldBeSelected !== isSelected) {
+        allCorrect = false;
+      }
+    });
+
+    if (!allCorrect) {
+      showMessage(
+        "Перевір свій вибір. У бібліотеці поводимося тихо.",
+        true
+      );
+
+      playErrorSound();
+      return;
+    }
+
+    buttons.forEach(button => {
+      button.disabled = true;
+
+      if (button.dataset.correct === "true") {
+        button.classList.add("correct");
+      }
+    });
+
+    checkButton.disabled = true;
+    checkButton.textContent = "Правильно ✓";
+
+    completeTask(1);
+  }
+
+  function selectSequence(button) {
+    if (taskCompleted || button.disabled) return;
+
+    const expectedOrder = Number(button.dataset.order);
+
+    if (expectedOrder === sequenceStep) {
+      button.disabled = true;
+      button.classList.add("correct");
+
+      button.querySelector(".sequence-number").textContent =
+        sequenceStep;
+
+      sequenceStep += 1;
+      playSuccessSound();
+
+      if (sequenceStep === 6) {
+        completeTask(1);
+      } else {
+        showMessage("Правильно. Обирай наступну подію!", false);
+      }
+    } else {
+      button.classList.add("wrong");
+
+      setTimeout(() => {
+        button.classList.remove("wrong");
+      }, 650);
+
+      showMessage(
+        "Ця подія була пізніше. Подумай ще!",
+        true
+      );
+
+      playErrorSound();
+    }
+  }
+
+  function resetSequence() {
+    sequenceStep = 1;
+    taskCompleted = false;
+
+    const activeScreen =
+      document.querySelector(".screen.active");
+
+    activeScreen
+      .querySelectorAll(".sequence-item")
+      .forEach(button => {
+        button.disabled = false;
+        button.classList.remove("correct", "wrong");
+        button
+          .querySelector(".sequence-number")
+          .textContent = "?";
+      });
+
+    const nextButton =
+      activeScreen.querySelector(".next-btn");
+
+    if (nextButton) {
+      nextButton.style.display = "none";
+    }
+
+    showMessage("Починаємо послідовність спочатку.", false);
+  }
+
+  function nextTask() {
+    if (!taskCompleted) {
+      showMessage(
+        "Спочатку виконай завдання.",
+        true
+      );
+      return;
+    }
+
+    currentTask += 1;
+    taskCompleted = false;
+
+    updateProgress();
+    goToScreen(currentScreen + 1);
+  }
+
+  function showFinal() {
+    if (!taskCompleted) {
+      showMessage(
+        "Спочатку заверши розповідь.",
+        true
+      );
+      return;
+    }
+
+    topbar.style.display = "none";
+
+    const finalResult =
+      document.getElementById("finalResult");
+
+    const finalTitle =
+      document.getElementById("finalTitle");
+
+    finalResult.textContent =
+      `Твій результат: ${score} із ${TOTAL_TASKS} зірочок.`;
+
+    if (score === TOTAL_TASKS) {
+      finalTitle.textContent =
+        "Ти — юний дослідник SVIT Academy!";
+    } else if (score >= 10) {
+      finalTitle.textContent =
+        "Чудовий результат!";
+    } else {
+      finalTitle.textContent =
+        "Молодець! Екскурсію завершено!";
+    }
+
+    goToScreen(15);
+    launchConfetti();
+    playFinishSound();
+  }
+
+  function restartGame() {
+    document.querySelectorAll("textarea").forEach(textarea => {
+      textarea.value = "";
+      textarea.disabled = false;
+    });
+
+    document.querySelectorAll("button").forEach(button => {
+      button.disabled = false;
+      button.classList.remove(
+        "correct",
+        "wrong",
+        "selected"
+      );
+
+      button.style.outline = "";
+    });
+
+    document.querySelectorAll(".next-btn").forEach(button => {
+      button.style.display = "none";
+    });
+
+    document
+      .querySelectorAll(".sequence-number")
+      .forEach(number => {
+        number.textContent = "?";
+      });
+
+    score = 0;
+    currentTask = 0;
+    currentScreen = 0;
+    taskCompleted = false;
+    sequenceStep = 1;
+
+    updateScore();
+    progressBar.style.width = "0";
+
+    goToScreen(0);
+  }
+
+  function showMessage(text, isError = false) {
+    messageElement.textContent = text;
+    messageElement.classList.toggle("error", isError);
+    messageElement.classList.add("show");
+
+    clearTimeout(messageElement.hideTimer);
+
+    messageElement.hideTimer = setTimeout(() => {
+      messageElement.classList.remove("show");
+    }, 2200);
+  }
+
+  function createAudioContext() {
+    return new (
+      window.AudioContext ||
+      window.webkitAudioContext
+    )();
+  }
+
+  function playTone(frequency, duration, type = "sine") {
+    try {
+      const context = createAudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+
+      oscillator.type = type;
+      oscillator.frequency.value = frequency;
+
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+
+      gain.gain.setValueAtTime(
+        0.18,
+        context.currentTime
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        context.currentTime + duration
+      );
+
+      oscillator.start();
+      oscillator.stop(context.currentTime + duration);
+    } catch (error) {
+      console.warn("Звук недоступний:", error);
+    }
+  }
+
+  function playSuccessSound() {
+    playTone(660, 0.12);
+    setTimeout(() => playTone(880, 0.18), 120);
+  }
+
+  function playErrorSound() {
+    playTone(220, 0.22, "square");
+  }
+
+  function playStartSound() {
+    playTone(440, 0.1);
+    setTimeout(() => playTone(660, 0.15), 100);
+  }
+
+  function playFinishSound() {
+    playTone(523, 0.15);
+    setTimeout(() => playTone(659, 0.15), 150);
+    setTimeout(() => playTone(784, 0.25), 300);
+  }
+
+  function launchConfetti() {
+    const colors = [
+      "#1d4ed8",
+      "#f97316",
+      "#22c55e",
+      "#7c3aed",
+      "#facc15"
+    ];
+
+    for (let i = 0; i < 90; i += 1) {
+      const piece = document.createElement("div");
+
+      piece.className = "confetti";
+      piece.style.left = `${Math.random() * 100}vw`;
+      piece.style.background =
+        colors[Math.floor(Math.random() * colors.length)];
+
+      piece.style.animationDuration =
+        `${2.5 + Math.random() * 3}s`;
+
+      piece.style.animationDelay =
+        `${Math.random() * 0.7}s`;
+
+      piece.style.transform =
+        `rotate(${Math.random() * 360}deg)`;
+
+      document.body.appendChild(piece);
+
+      setTimeout(() => {
+        piece.remove();
+      }, 6500);
+    }
+  }
+</script>
+
+<!-- Svit Academy: м'який фолбек, якщо якоїсь картинки ще немає в /assets -->
+<style>
+  img[data-missing="1"]{
+    background:linear-gradient(135deg,#dff2ff,#edf9df);
+    object-fit:contain;
+    border-radius:14px;
+    min-width:40px;min-height:40px;
+  }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('img').forEach(function(img){
+      img.addEventListener('error',function(){
+        this.setAttribute('data-missing','1');
+        this.removeAttribute('src');
+      });
+    });
+  });
+</script>
+</body>
+</html>

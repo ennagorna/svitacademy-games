@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ігри Svit Academy — інтерактивна бібліотека для дітей</title>
+  <meta name="description" content="Безкоштовні інтерактивні навчальні ігри Svit Academy для дітей: готовність до школи, читання, логіка та розвиток. Грай прямо у браузері.">
+  <link rel="canonical" href="https://games.svitacademy.com/">
+
+  <meta property="og:title" content="Ігри Svit Academy">
+  <meta property="og:description" content="Інтерактивні навчальні ігри для дітей — грай прямо у браузері.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://games.svitacademy.com/">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/library.css?v=1">
+</head>
+<body>
+
+  <header class="g-header">
+    <div class="container g-header__in">
+      <a class="g-logo" href="/" aria-label="Ігри Svit Academy">
+        <img src="/assets/logo-mark.png" alt="" width="42" height="42">
+        <span><b>SVIT ACADEMY</b><small>ІГРИ</small></span>
+      </a>
+      <a class="g-back" href="https://svitacademy.com">← На головний сайт</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="g-hero">
+      <div class="container">
+        <span class="g-eyebrow">🎮 Бібліотека ігор</span>
+        <h1>Навчальні ігри <span>Svit Academy</span></h1>
+        <p>Інтерактивні ігри, у які дитина грає прямо в браузері — без завантажень і реєстрації. Вчимось граючи.</p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="g-grid" id="games-grid">
+        <!-- картки додаються з /assets/games.js -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="g-footer">
+    <div class="container">
+      © <span id="year"></span> Svit Academy · <a href="https://svitacademy.com">svitacademy.com</a>
+    </div>
+  </footer>
+
+  <script src="/assets/games.js?v=1"></script>
+  <script>
+    (function () {
+      var grid = document.getElementById('games-grid');
+      var games = window.GAMES || [];
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      if (!games.length) {
+        grid.innerHTML = '<div class="g-empty">Ігри скоро з’являться тут 🎈</div>';
+        return;
+      }
+
+      games.forEach(function (g) {
+        var url = 'games/' + g.slug + '/';
+        var card = document.createElement('a');
+        card.className = 'g-card';
+        card.href = url;
+
+        var media = '<div class="g-card__media">';
+        if (g.tag) media += '<span class="g-card__tag">' + g.tag + '</span>';
+        if (g.cover) {
+          media += '<img src="' + g.cover + '" alt="' + g.title +
+                   '" loading="lazy" onerror="this.remove()">';
+        }
+        media += '<div class="g-card__ph" aria-hidden="true">🎲</div></div>';
+
+        var body = '<div class="g-card__body">' +
+          (g.ages ? '<span class="g-card__ages">' + g.ages + '</span>' : '') +
+          '<h2 class="g-card__title">' + g.title + '</h2>' +
+          '<p class="g-card__desc">' + (g.desc || '') + '</p>' +
+          '<span class="g-card__btn">Грати ▸</span>' +
+        '</div>';
+
+        card.innerHTML = media + body;
+        grid.appendChild(card);
+      });
+    })();
+  </script>
+</body>
+</html>
